@@ -1,0 +1,15 @@
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+# Python / Django
+__pycache__/
+*.pyc
+venv/
+.venv/
+db.sqlite3
+# Node / Next.js
+node_modules/
+.next/
+# Sistema
+.DS_Store

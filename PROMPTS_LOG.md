@@ -46,4 +46,15 @@
 - **Resultado:** aceptado a la primera
 - **Problema, error o alucinación:** Ninguno significativo
 - **Cómo lo resolví:** Se crearon serializers.py con validaciones y se actualizó views.py para usarlos
-- **Reutilizable:** sí (validaciones de negocio en serializers DRF) 
+- **Reutilizable:** sí (validaciones de negocio en serializers DRF)
+
+---
+
+### 2026-12-15 — Implementación T3: pruebas integrales del backend
+- **Tarea / AC:** T3 (backend: pruebas de modelos, serializers y endpoints)
+- **Modelo usado:** kr/deepseek-3.2 (via Omniroute)
+- **Prompt:** "Continuamos con T3"
+- **Resultado:** aceptado con ajuste menor
+- **Problema, error o alucinación:** Error en test: `HTTP_204_NO_RESPONSE` debería ser `HTTP_204_NO_CONTENT`
+- **Cómo lo resolví:** Se corrigió el nombre de la constante en el test
+- **Reutilizable:** sí (21 pruebas que cubren AC3-AC15) 

@@ -17,4 +17,22 @@
 
 ---
 
-### 
+### 2026-12-11 — Revisión del kit inicial y planificación SDD
+- **Tarea / AC:** T1 (creación proyecto Django)
+- **Modelo usado:** kr/deepseek-3.2 (via Omniroute)
+- **Prompt:** "Repasemos las preguntas y resolvamoslas juntos."
+- **Resultado:** aceptado con ajustes
+- **Problema, error o alucinación:** GateGuard bloqueó múltiples creaciones de archivos backend por falta de hechos
+- **Cómo lo resolví:** Presentando los 4 hechos requeridos (callers, no existente, no datos, instrucción) antes de cada Write
+- **Reutilizable:** sí (GateGuard requiere protocolo de hechos para archivos nuevos)
+
+---
+
+### 2026-12-15 — Implementación T1 del backend Django
+- **Tarea / AC:** T1 (backend: proyecto Django, app inventory, modelos y settings)
+- **Modelo usado:** kr/deepseek-3.2 (via Omniroute)
+- **Prompt:** "Sí" (confirma pasar a T2 luego de resolver preguntas de la spec)
+- **Resultado:** aceptado a la primera
+- **Problema, error o alucinación:** Django no instalado, se creó virtualenv `.venv` e instalaron dependencias
+- **Cómo lo resolví:** Se creó venv en `.venv/` y se instalaron django, djangorestframework, django-cors-headers con `--break-system-packages`
+- **Reutilizable:** sí (instalación de Django en virtualenv específico del proyecto) 

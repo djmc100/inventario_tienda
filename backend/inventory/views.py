@@ -4,11 +4,13 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from .models import Category, Product
+from .serializers import CategorySerializer, ProductSerializer
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
     lookup_field = 'pk'
+    serializer_class = CategorySerializer
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -23,6 +25,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     lookup_field = 'pk'
+    serializer_class = ProductSerializer
 
     def get_queryset(self):
         queryset = Product.objects.all()

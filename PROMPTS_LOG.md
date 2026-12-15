@@ -35,4 +35,15 @@
 - **Resultado:** aceptado a la primera
 - **Problema, error o alucinación:** Django no instalado, se creó virtualenv `.venv` e instalaron dependencias
 - **Cómo lo resolví:** Se creó venv en `.venv/` y se instalaron django, djangorestframework, django-cors-headers con `--break-system-packages`
-- **Reutilizable:** sí (instalación de Django en virtualenv específico del proyecto) 
+- **Reutilizable:** sí (instalación de Django en virtualenv específico del proyecto)
+
+---
+
+### 2026-12-15 — Implementación T2: serializers con validaciones
+- **Tarea / AC:** T2 (backend: serializers, viewsets, validaciones y filtros)
+- **Modelo usado:** kr/deepseek-3.2 (via Omniroute)
+- **Prompt:** "Continua con la T2"
+- **Resultado:** aceptado a la primera
+- **Problema, error o alucinación:** Ninguno significativo
+- **Cómo lo resolví:** Se crearon serializers.py con validaciones y se actualizó views.py para usarlos
+- **Reutilizable:** sí (validaciones de negocio en serializers DRF) 

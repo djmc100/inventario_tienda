@@ -115,49 +115,54 @@ export function ProductForm({
       className="space-y-4"
       noValidate
     >
-      <Input
-        id="producto-nombre"
-        label="Nombre"
-        value={nombre}
-        onChange={(event) => setNombre(event.target.value)}
-        error={fieldErrors.nombre}
-        disabled={loading}
-      />
-      <Input
-        id="producto-sku"
-        label="SKU"
-        value={sku}
-        onChange={(event) => setSku(event.target.value)}
-        error={fieldErrors.sku}
-        disabled={loading}
-      />
-      <Input
-        id="producto-precio"
-        label="Precio"
-        type="number"
-        min="0"
-        step="0.01"
-        value={precio}
-        onChange={(event) => setPrecio(event.target.value)}
-        error={fieldErrors.precio}
-        disabled={loading}
-      />
-      <Input
-        id="producto-stock"
-        label="Stock"
-        type="number"
-        min="0"
-        step="1"
-        value={stock}
-        onChange={(event) => setStock(event.target.value)}
-        error={fieldErrors.stock}
-        disabled={loading}
-      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          id="producto-nombre"
+          label="Nombre"
+          value={nombre}
+          onChange={(event) => setNombre(event.target.value)}
+          error={fieldErrors.nombre}
+          disabled={loading}
+        />
+        <Input
+          id="producto-sku"
+          label="SKU"
+          value={sku}
+          onChange={(event) => setSku(event.target.value)}
+          error={fieldErrors.sku}
+          disabled={loading}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          id="producto-precio"
+          label="Precio"
+          type="number"
+          min="0"
+          step="0.01"
+          value={precio}
+          onChange={(event) => setPrecio(event.target.value)}
+          error={fieldErrors.precio}
+          disabled={loading}
+        />
+        <Input
+          id="producto-stock"
+          label="Stock"
+          type="number"
+          min="0"
+          step="1"
+          value={stock}
+          onChange={(event) => setStock(event.target.value)}
+          error={fieldErrors.stock}
+          disabled={loading}
+        />
+      </div>
 
       <div className="w-full">
         <label
           htmlFor="producto-categoria"
-          className="mb-1 block text-sm font-medium text-gray-700"
+          className="mb-1.5 block text-sm font-medium text-slate-700"
         >
           Categoría
         </label>
@@ -170,7 +175,7 @@ export function ProductForm({
           aria-describedby={
             fieldErrors.categoria ? "producto-categoria-error" : undefined
           }
-          className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
+          className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option value="">Seleccione una categoría</option>
           {categories.map((category) => (
@@ -183,7 +188,7 @@ export function ProductForm({
           <p
             id="producto-categoria-error"
             role="alert"
-            className="mt-1 text-sm text-red-600"
+            className="mt-1 text-xs text-red-600"
           >
             {fieldErrors.categoria}
           </p>
@@ -191,25 +196,23 @@ export function ProductForm({
       </div>
 
       {formError ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-xs text-red-600 font-medium">
           {formError}
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-slate-100">
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={loading}
+          onClick={onCancel}
+        >
+          Cancelar
+        </Button>
         <Button type="submit" disabled={loading}>
           {loading ? "Guardando…" : isEditing ? "Guardar cambios" : "Crear producto"}
         </Button>
-        {onCancel ? (
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={loading}
-            onClick={onCancel}
-          >
-            Cancelar
-          </Button>
-        ) : null}
       </div>
     </form>
   );

@@ -70,7 +70,22 @@ export function CategoryForm({
         error={error ?? undefined}
         disabled={loading}
       />
-      <div className="flex flex-wrap gap-2">
+
+      {error ? (
+        <p role="alert" className="text-xs text-red-600 font-medium">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-slate-100">
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={loading}
+          onClick={onCancel}
+        >
+          Cancelar
+        </Button>
         <Button type="submit" disabled={loading}>
           {loading
             ? "Guardando…"
@@ -78,16 +93,6 @@ export function CategoryForm({
               ? "Guardar cambios"
               : "Crear categoría"}
         </Button>
-        {onCancel ? (
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={loading}
-            onClick={onCancel}
-          >
-            Cancelar
-          </Button>
-        ) : null}
       </div>
     </form>
   );

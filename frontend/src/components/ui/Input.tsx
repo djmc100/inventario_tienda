@@ -15,10 +15,10 @@ export function Input({
   const inputId = id;
   const errorId = error && inputId ? `${inputId}-error` : undefined;
   const baseClasses =
-    "block w-full rounded-md border px-3 py-2 text-sm shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50";
+    "block w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
   const stateClasses = error
-    ? "border-red-500 focus-visible:ring-red-500"
-    : "border-gray-300 focus-visible:ring-blue-600";
+    ? "border-red-300 bg-red-50 focus-visible:ring-red-500 focus:border-red-400"
+    : "border-slate-200 bg-white focus-visible:ring-indigo-500 focus:border-indigo-400";
   const classes = [baseClasses, stateClasses, className]
     .filter(Boolean)
     .join(" ");
@@ -28,7 +28,7 @@ export function Input({
       {label ? (
         <label
           htmlFor={inputId}
-          className="mb-1 block text-sm font-medium text-gray-700"
+          className="mb-1.5 block text-sm font-medium text-slate-700"
         >
           {label}
         </label>
@@ -41,7 +41,7 @@ export function Input({
         {...props}
       />
       {error ? (
-        <p id={errorId} role="alert" className="mt-1 text-sm text-red-600">
+        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
           {error}
         </p>
       ) : null}

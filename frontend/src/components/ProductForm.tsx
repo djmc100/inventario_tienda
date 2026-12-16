@@ -32,7 +32,7 @@ export function ProductForm({
     product ? String(product.stock) : "",
   );
   const [categoria, setCategoria] = useState<string>(
-    product ? String(product.categoria.id) : "",
+    product ? String(product.categoria) : "",
   );
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});

@@ -20,7 +20,7 @@ Nota de entorno: el entorno virtual está en la raíz del repositorio (`.venv/`)
 | AC4 | ✅ Cubierto | `ProductSerializerTest.test_validar_precio_negativo` (`tests.py:75-86`); validación en `serializers.py:35-39` («El precio no puede ser negativo.»). Mensaje frontend en `ProductForm.tsx:52-53` y mapeo de errores del backend en `ProductForm.tsx:86-109`. |
 | AC5 | ✅ Cubierto | `ProductSerializerTest.test_validar_stock_negativo` (`tests.py:88-99`); validación en `serializers.py:41-46`. Mensaje frontend en `ProductForm.tsx:55-58`. |
 | AC6 | ✅ Cubierto | `ProductSerializerTest.test_validar_sku_repetido` (`tests.py:101-119`); validación en `serializers.py:49-57`. Mapeo de errores del backend en `ProductForm.tsx:86-109`. |
-| AC7 | ✅ Cubierto (backend) / verificación manual pendiente (UI) | `ProductAPITest.test_editar_producto` (`tests.py:267-285`) verifica el PUT 200 y que el nombre queda actualizado. Sin recargar: `useProductStore.ts:75-88` reemplaza el producto en el estado. **Bloqueo parcial:** al editar, el selector de categoría no se precarga (ver «Diferencias de contrato»). |
+| AC7 | ✅ Cubierto (backend) / verificación manual pendiente (UI) | `ProductAPITest.test_editar_producto` (`tests.py:267-285`) verifica el PUT 200 y que el nombre queda actualizado. Sin recargar: `useProductStore.ts:75-88` reemplaza el producto en el estado. La precarga de categoría ya funciona tras la corrección T11 (ver «Diferencias de contrato»). |
 | AC8 | ✅ Cubierto (backend) / verificación manual pendiente (UI) | `ProductAPITest.test_eliminar_producto` (`tests.py:287-297`) verifica el DELETE 204. Confirmación previa en `ProductTable.tsx:97-116`; el store quita el producto de la lista en `useProductStore.ts:90-102`. |
 | AC9 | ⚠ Verificación manual pendiente | Sin prueba automática. La cancelación está implementada en `ProductTable.tsx:109-115` (`setPendingDeleteId(null)` sin llamar al store). Pasos: pulsar Eliminar y luego Cancelar; el producto debe seguir en la lista. |
 | AC10 | ✅ Cubierto | `ProductAPITest.test_filtro_busqueda_por_nombre` (`tests.py:191-208`) y `test_filtro_busqueda_por_sku` (`tests.py:210-227`); filtro en `views.py:36-39` (`icontains` sobre nombre o SKU). UI: buscador en `page.tsx:103-109` y `50-57`. |
@@ -44,17 +44,17 @@ Comparación entre los serializers (`backend/inventory/serializers.py`) y los ti
 | `Product.sku` | `str` | `string` | Sí |
 | `Product.precio` | decimal serializado como string (`serializers.py:39`) | `string` | Sí |
 | `Product.stock` | `int` | `number` | Sí |
-| `Product.categoria` | **entero (id)**, por `PrimaryKeyRelatedField` (`serializers.py:24`) | **`Category` (objeto)** (`types/index.ts:15`) | **No** |
+| `Product.categoria` | entero (id), por `PrimaryKeyRelatedField` (`serializers.py:24`) | `number` (`types/index.ts:15`, corregido en T11) | Sí |
 | `Product.categoria_nombre` | `str` de solo lectura (`serializers.py:25`) | `string` | Sí |
 | `Product.fecha_creacion` / `fecha_actualizacion` | ISO 8601 UTC | `string` | Sí |
 | `ProductInput.categoria` (escritura) | entero (id) | `number` | Sí |
 
-### Diferencia encontrada: `Product.categoria`
+### Diferencia encontrada: `Product.categoria` (corregida en T11)
 
 - La API devuelve `categoria` como entero (el id), confirmado con el JSON real de `GET /api/products/`: `"categoria": 1`.
-- El tipo TS lo declara como objeto `Category` (`frontend/src/types/index.ts:15`). TypeScript no lo detecta porque el JSON se convierte sin validación en `src/lib/api/` (el `fetch` se castea al tipo declarado).
-- Consecuencia en runtime: `ProductForm.tsx:35` usa `product.categoria.id`; sobre un número eso es `undefined`. Al editar un producto existente, el selector de categoría aparece sin opción seleccionada y el formulario exige elegir una de nuevo (validación en `ProductForm.tsx:62-64`), aunque el resto de campos sí se precarga.
-- Impacto: AC7 queda parcialmente bloqueado en la UI. Corrección sugerida (fuera del alcance de esta auditoría): declarar `categoria: number` en `Product` y usar `product.categoria` directamente en `ProductForm.tsx:35`.
+- El tipo TS lo declaraba como objeto `Category` (`types/index.ts:15` antes de la corrección). TypeScript no lo detectaba porque el JSON se convierte sin validación en `src/lib/api/` (el `fetch` se castea al tipo declarado).
+- Consecuencia en runtime: `ProductForm.tsx:35` usaba `product.categoria.id`; sobre un número eso es `undefined`. Al editar un producto existente, el selector de categoría aparecía sin opción seleccionada y el formulario exigía elegir una de nuevo (validación en `ProductForm.tsx:62-64`), aunque el resto de campos sí se precarga.
+- Corrección aplicada en T11: `categoria: number` en `Product` (`types/index.ts:15`) y `String(product.categoria)` en `ProductForm.tsx:35`. Tras la corrección, `tsc --noEmit`, `lint` y los 21 tests del backend siguen en verde.
 
 ## Resultado: AC no cubiertos automáticamente
 
@@ -62,6 +62,6 @@ Comparación entre los serializers (`backend/inventory/serializers.py`) y los ti
 - AC9 — cancelar la eliminación: implementación presente, verificación manual pendiente.
 - AC13 — indicador de carga: implementación presente, verificación manual pendiente.
 - AC14 — error con reintento: implementación presente, verificación manual pendiente.
-- AC1, AC3, AC7, AC8 — backend probado; falta confirmación manual de la UI. AC7 además está parcialmente bloqueado por la diferencia de contrato de `categoria` descrita arriba.
+- AC1, AC3, AC7, AC8 — backend probado; falta confirmación manual de la UI. (La diferencia de contrato de `categoria` que bloqueaba parcialmente AC7 se corrigió en T11; queda pendiente su confirmación manual con la UI en marcha.)
 
-No se declara éxito total de la spec hasta completar esas verificaciones manuales y corregir la diferencia de contrato.
+No se declara éxito total de la spec hasta completar esas verificaciones manuales.

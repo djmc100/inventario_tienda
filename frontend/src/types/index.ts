@@ -12,7 +12,7 @@ export interface Product {
   sku: string;
   precio: string; // Decimal como string
   stock: number;
-  categoria: Category;
+  categoria: number; // La API devuelve el id (PrimaryKeyRelatedField), no el objeto
   categoria_nombre: string;
   fecha_creacion: string;
   fecha_actualizacion: string;

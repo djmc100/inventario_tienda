@@ -70,3 +70,15 @@
 - **Problema, error o alucinación:** GateGuard bloqueó creación de archivos por falta de hechos; `@/types` no se resolvía porque `tsconfig.json` no tenía `baseUrl` ni `paths` correcto; errores pre-existentes en `app/layout.tsx` del scaffold Next.js (`Geist`, `Geist_Mono`, `LayoutProps`) no relacionados con T5
 - **Cómo lo resolví:** Presenté los 4 hechos requeridos (callers, inexistencia, esquema de datos, instrucción verbatim) antes de cada Write; agregué `"baseUrl": "."` y cambié `"paths": { "@/*": ["src/*"] }` en `tsconfig.json` para que `@/` resuelva a `src/`. Los errores del layout se resolvieron en un commit aparte (`13aee08`): se movió `app/` a `src/app/`, se reemplazó `Geist`/`Geist_Mono` por `Inter` y `LayoutProps<"/">` por `{ children: ReactNode }`, porque el scaffold venía de Next 15+ sobre el stack fijado en Next 14.2; con eso `npx tsc --noEmit` quedó limpio
 - **Reutilizable:** sí (protocolo de hechos para archivos nuevos; configuración de alias `@/` en Next.js; verificar que el scaffold de `create-next-app` coincida con la versión fijada en el stack antes de asumir que compila)
+
+---
+
+### 2026-12-16 — Implementación T6: stores Zustand de productos y categorías
+
+- **Tarea / AC:** T6 (frontend: stores Zustand `useProductStore`, `useCategoryStore`); cubre AC13 (indicador de carga), AC14 (mensaje de error y reintento)
+- **Modelo usado:** (actual, vía Omniroute)
+- **Prompt:** "Continuamos con T6"
+- **Resultado:** aceptado con ajustes
+- **Problema, error o alucinación:** `tsc` reveló que `productsApi.create/update` (T5) aceptaban `Partial<Product>`, donde `categoria` es el objeto anidado de lectura, pero el serializer de escritura espera el id (`PrimaryKeyRelatedField`); enviar el objeto habría fallado solo en runtime
+- **Cómo lo resolví:** Se creó `ProductInput` en `frontend/src/types/index.ts` (`categoria: number`) como tipo de escritura único y se usó en `lib/api/products.ts` y en `useProductStore`; los stores centralizan `loading`/`error` por acción y actualizan la lista sin recargar (AC3, AC7, AC8)
+- **Reutilizable:** sí (distinguir tipo de lectura vs. escritura cuando la API devuelve objetos anidados pero espera ids; `create<State>()(...)` para tipar stores Zustand en TS estricto)

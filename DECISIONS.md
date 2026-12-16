@@ -60,4 +60,16 @@
   - Llamar `fetch` directamente en cada componente/store que lo necesite
   - Crear una capa centralizada en `src/lib/api/client.ts` con módulos por dominio (`products.ts`, `categories.ts`)
 - **Decisión:** Capa centralizada: `client.ts` expone `api.get/post/put/patch/delete` con lectura de `NEXT_PUBLIC_API_URL`, manejo de errores (lanzando `Error` con `detail` o status) y parseo JSON; `products.ts` y `categories.ts` exponen CRUD tipado con los contratos de la API (snake_case, decimales como string).
-- **Consecuencias:** Un solo punto de cambio para base URL, headers o auth; fácil testing y mantenimiento; obliga a que todo consumo de API pase por esta capa. Los tipos reflejan el JSON de la API tal cual.
+- **Consecuencias:** Un solo punto de cambio para base URL, headers o auth; fácil testing y mantenimiento; obliga a que todo consumo de API pase por esta capa. Los tipos reflejan el JSON de la API tal cual. 
+
+---
+
+### ADR-005 — Tipo de escritura separado del tipo de lectura (`ProductInput`)
+- **Fecha:** 2026-12-16
+- **Estado:** aceptada
+- **Contexto:** El serializer de productos expone `categoria` como objeto anidado en lectura (GET), pero en escritura (POST/PUT) es un `PrimaryKeyRelatedField` que espera el id numérico. El tipo `Product` único no puede representar ambas formas; usar `Partial<Product>` en escritura permitía enviar el objeto y fallar solo en runtime.
+- **Opciones evaluadas:**
+  - Usar `Partial<Product>` también para escribir, con cast en el cuerpo de la petición
+  - Definir un tipo de escritura separado (`ProductInput` con `categoria: number`) en `src/types/index.ts`, usado por la capa API y los stores
+- **Decisión:** Tipo de escritura separado `ProductInput` en `src/types/index.ts` (fuente única). `Product` queda como tipo de lectura; `productsApi.create/update` y `useProductStore` consumen `ProductInput`.
+- **Consecuencias:** El contrato queda verificado por `tsc` y T5–T9 consumen un tipo honesto. Costo: mantener dos interfaces que comparten campos; si cambian las reglas de escritura, hay que actualizar `ProductInput` además del serializer.

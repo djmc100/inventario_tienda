@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { Product } from '@/types';
+import type { Product, ProductInput } from '@/types';
 
 export const productsApi = {
   list: (params?: {
@@ -17,9 +17,9 @@ export const productsApi = {
 
   get: (id: number) => api.get<Product>(`/products/${id}/`),
 
-  create: (body: Partial<Product>) => api.post<Product>(`/products/`, body),
+  create: (body: ProductInput) => api.post<Product>(`/products/`, body),
 
-  update: (id: number, body: Partial<Product>) =>
+  update: (id: number, body: ProductInput) =>
     api.put<Product>(`/products/${id}/`, body),
 
   delete: (id: number) => api.delete(`/products/${id}/`),

@@ -17,3 +17,12 @@ export interface Product {
   fecha_creacion: string;
   fecha_actualizacion: string;
 }
+
+/** Datos de escritura de un producto: la API espera `categoria` como id, no como objeto. */
+export interface ProductInput {
+  nombre: string;
+  sku: string;
+  precio: string; // Decimal como string
+  stock: number;
+  categoria: number;
+}

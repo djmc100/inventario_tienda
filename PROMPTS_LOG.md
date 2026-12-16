@@ -106,3 +106,15 @@
 - **Problema, error o alucinación:** `tsc` pasaba, pero el cliente de T5 descartaba el cuerpo de error de DRF y solo lanzaba «Error 400», perdiendo el motivo por campo necesario para AC4–AC6; además, la lista de categorías debía mostrar el bloqueo AC15 sin duplicar el manejo global de errores de la página (T9)
 - **Cómo lo resolví:** Se corrigió `client.ts` con `ApiError` tipada (`status` + `fieldErrors`, sin `unknown` suelto) en línea con ADR-001; `ProductTable`/`CategoryList` piden confirmación inline antes de eliminar (RF4, AC8/AC9); los formularios validan localmente, escriben con `ProductInput` vía store y mapean `fieldErrors` bajo cada campo
 - **Reutilizable:** sí (confirmación inline de borrado sin modal; `ApiError.fieldErrors` para errores 400 de DRF; no duplicar el banner global de error en componentes de lista)
+
+---
+
+### 2026-12-16 — Implementación T9: página principal con filtros y estados de carga/error
+
+- **Tarea / AC:** T9 (frontend: página principal con filtros buscar/categoría/stock bajo y estados carga/error); cubre AC1–AC14 (listado, lista vacía, filtros, carga, error, reintento)
+- **Modelo usado:** (actual, vía Omniroute)
+- **Prompt:** "Continuamos con T9"
+- **Resultado:** aceptado con ajustes
+- **Problema, error o alucinación:** `npm run lint` no existía: el scaffold no instaló ESLint ni `next.config.ts` es soportado por Next 14.2 (venía de un scaffold de versión nueva, igual que `Geist` en T5); además `cacheComponents`/`partialPrefetching`/`turbopack` no existen en 14.2
+- **Cómo lo resolví:** Con autorización expresa se instaló `eslint@8.57.0` + `eslint-config-next@14.2.0`, se creó `.eslintrc.json` (`next/core-web-vitals`) y el script `lint`; `next.config.ts` se reemplazó por un `next.config.js` mínimo válido en 14.2. La página orquesta stores/componentes sin `fetch` directo; filtros vía `setFilters` (backend, ADR-002); `loading`/`error`+reintento por dominio (AC13/AC14); lista vacía con crear (AC2)
+- **Reutilizable:** sí (confirmar qué trae realmente el scaffold antes de asumir scripts/config; `next.config` debe coincidir con la versión fijada de Next)

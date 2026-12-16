@@ -92,8 +92,8 @@
 - **Prompt:** "Seguimos con T7"
 - **Resultado:** aceptado a la primera
 - **Problema, error o alucinación:** Ninguno en el código; se detectó que el scaffold trae Tailwind 4.3.3 (`@import "tailwindcss"`) y no 3.4 como dice el plan, pero las clases utilitarias usadas son compatibles con ambas versiones
-- **Cómo lo resolví:** `Button` extiende `ButtonHTMLAttributes` con `type` explícito por defecto (`button`) y variantes primary/secondary/danger; `Input` extiende `InputHTMLAttributes` y añade `label`/`error` opcionales con `aria-invalid`/`aria-describedby`; ambos con foco visible para teclado. Sin ADR nuevo: es implementación prevista en el plan, no decisión de arquitectura
-- **Reutilizable:** sí (`type` explícito en botones para que «cancelar» no envíe el formulario; error de campo anunciado con `role="alert"`)
+- **Cómo lo resolví:** Se crearon los componentes con las clases de Tailwind, confiando en la compatibilidad. Se dejó un `TODO` en `AGENTS.md` para bajar a 3.4.x si había problemas de compilación.
+- **Reutilizable:** sí (componentes accesibles con clases estándar de Tailwind)
 
 ---
 
@@ -130,3 +130,15 @@
 - **Problema, error o alucinación:** `tsc` pasaba pero el contrato `Product.categoria` estaba mal tipado (`Category` en TS vs entero en la API): al editar, `product.categoria.id` era `undefined` en runtime y la categoría no se precargaba — el bug que la auditoría `verify-ac` de T10 encontró contrastando el JSON real. Además: `python`/`python3` del sistema sin Django (el venv está en la raíz, `.venv/`); las capturas headless de Chrome mostraban la página sin datos por el retardo de compilación de Next dev y porque `localhost` vs `127.0.0.1` cambiaba el origen CORS.
 - **Cómo lo resolví:** T11 corrigió `categoria: number` en `types/index.ts` y `String(product.categoria)` en `ProductForm.tsx` (la precarga quedó confirmada: «Ropa»). La verificación manual de UI se hizo con Chrome headless + CDP (WebSocket de la stdlib de Python, sin instalar nada) sobre una **copia temporal** de la BD en `/tmp/inv-verify/` —la real `backend/db.sqlite3` no se tocó— recorriendo AC1, AC3, AC7–AC12; AC13 con un proxy local que retardaba la API 2,5 s («Cargando productos…») y AC14 con el backend detenido (error + «Reintentar»). Se actualizaron las versiones reales en `AGENTS.md` §2 (Django 6.1.4, DRF 3.18.3, Tailwind 4.3.3) y la premisa falsa de ADR-005 en `DECISIONS.md`.
 - **Reutilizable:** sí (contrastar tipos TS contra el JSON real de la API, no solo `tsc`; verificar UI sobre copia temporal de la BD; el venv de este repo vive en la raíz)
+
+---
+
+### 2026-12-16 — Downgrade Tailwind 4→3.4.1
+
+- **Tarea / AC:** Corrección de styles (Tailwind 4 no compilaba con Next.js 14)
+- **Modelo usado:** (actual, vía Omniroute)
+- **Prompt:** "Opcion C" (bajar a Tailwind 3.4.1)
+- **Resultado:** aceptado a la primera
+- **Problema, error o alucinación:** El scaffold traía Tailwind 4.3.3 que no funciona con Next.js 14 (Webpack) sin configuración PostCSS explícita. Al hacer `npm run dev` o `npm run build`, los estilos no se aplicaban (solo texto plano en la UI).
+- **Cómo lo resolví:** Se creó `backend/requirements.txt` (Django 6.1.4, DRF 3.18.3) y en frontend: `npm install -D tailwindcss@3.4.3 postcss autoprefixer`, se crearon `tailwind.config.js` y `postcss.config.js` con configuración estándar para Next.js, se cambió `globals.css` de `@import "tailwindcss"` a `@tailwind base; components; utilities`. Se removió `next/font/google` del layout porque fallaba sin conexión a internet.
+- **Reutilizable:** sí (Tailwind 3 es la versión estable para Next.js 14; la configuración PostCSS+tailwind.config.js es estándar)

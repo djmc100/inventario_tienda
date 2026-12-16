@@ -58,3 +58,15 @@
 - **Problema, error o alucinación:** Error en test: `HTTP_204_NO_RESPONSE` debería ser `HTTP_204_NO_CONTENT`
 - **Cómo lo resolví:** Se corrigió el nombre de la constante en el test
 - **Reutilizable:** sí (21 pruebas que cubren AC3-AC15) 
+
+---
+
+### 2026-12-16 — Implementación T5: cliente HTTP centralizado y módulos API del frontend
+
+- **Tarea / AC:** T5 (frontend: cliente HTTP centralizado (fetch) y módulos API de productos y categorías); cubre comunicación REST + JSON; único lugar con fetch
+- **Modelo usado:** (actual, vía Omniroute)
+- **Prompt:** "Continua con T5"
+- **Resultado:** aceptado con ajustes
+- **Problema, error o alucinación:** GateGuard bloqueó creación de archivos por falta de hechos; `@/types` no se resolvía porque `tsconfig.json` no tenía `baseUrl` ni `paths` correcto; errores pre-existentes en `app/layout.tsx` del scaffold Next.js (`Geist`, `Geist_Mono`, `LayoutProps`) no relacionados con T5
+- **Cómo lo resolví:** Presenté los 4 hechos requeridos (callers, inexistencia, esquema de datos, instrucción verbatim) antes de cada Write; agregué `"baseUrl": "."` y cambié `"paths": { "@/*": ["src/*"] }` en `tsconfig.json` para que `@/` resuelva a `src/`
+- **Reutilizable:** sí (protocolo de hechos para archivos nuevos; configuración de alias `@/` en Next.js)

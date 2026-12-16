@@ -49,3 +49,15 @@
   - Zustand: minimalista, con hooks, loading y error por store
 - **Decisión:** Una store Zustand por dominio (`useProductStore`, `useCategoryStore`), cada una con `loading`, `error` y datos.
 - **Consecuencias:** Código limpio y separable. Cada componente suscribe solo a lo que necesita. 
+
+---
+
+### ADR-004 — Capa única de acceso a datos (único lugar con `fetch`)
+- **Fecha:** 2026-12-16
+- **Estado:** aceptada
+- **Contexto:** El frontend necesita consumir la API REST (`/api/products/`, `/api/categories/`) desde múltiples archivos (stores Zustand, componentes). El AGENTS.md exige que `fetch` solo exista en `src/lib/api/`.
+- **Opciones evaluadas:**
+  - Llamar `fetch` directamente en cada componente/store que lo necesite
+  - Crear una capa centralizada en `src/lib/api/client.ts` con módulos por dominio (`products.ts`, `categories.ts`)
+- **Decisión:** Capa centralizada: `client.ts` expone `api.get/post/put/patch/delete` con lectura de `NEXT_PUBLIC_API_URL`, manejo de errores (lanzando `Error` con `detail` o status) y parseo JSON; `products.ts` y `categories.ts` exponen CRUD tipado con los contratos de la API (snake_case, decimales como string).
+- **Consecuencias:** Un solo punto de cambio para base URL, headers o auth; fácil testing y mantenimiento; obliga a que todo consumo de API pase por esta capa. Los tipos reflejan el JSON de la API tal cual.

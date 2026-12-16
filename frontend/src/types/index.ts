@@ -1,0 +1,19 @@
+// Tipos que reflejan el JSON de la API (campos snake_case, decimales como string)
+export interface Category {
+  id: number;
+  nombre: string;
+  fecha_creacion: string;
+  fecha_actualizacion: string;
+}
+
+export interface Product {
+  id: number;
+  nombre: string;
+  sku: string;
+  precio: string; // Decimal como string
+  stock: number;
+  categoria: Category;
+  categoria_nombre: string;
+  fecha_creacion: string;
+  fecha_actualizacion: string;
+}

@@ -3,13 +3,13 @@
 Módulo de inventario para una tienda pequeña: productos y categorías (CRUD), búsqueda, filtro por categoría y alerta de stock bajo. Trabajo Final Integrador de Desarrollo Web Avanzado, construido con metodología SDD (Spec-Driven Development).
 
 ## Ficha de Entrega
-- **Integrante(s):** [Nombres y Apellidos]
+- **Integrante(s):** Diego Javier Machado Cañizares
 - **Nombre del Proyecto:** Inventario de Tienda Pequeña
 - **Metodología Empleada:** SDD (Spec-Driven)
 - **Framework Frontend:** Next.js 14 / React + TypeScript + Tailwind + Zustand
 - **Backend API REST:** Django REST Framework
 - **Agente(s) Utilizado(s):** Claude Code (vía Omniroute)
-- **Enlace al Repositorio:** [URL]
+- **Enlace al Repositorio:** https://github.com/djmc100/inventario_tienda
 
 ## Resumen del Módulo
 La pantalla principal lista los productos con nombre, SKU, precio, stock y categoría, con buscador por nombre o SKU, filtro por categoría y casilla de «stock bajo» (stock ≤ 5, también marcado en rojo en la tabla). Desde la misma pantalla se crean, editan y eliminan productos (con confirmación previa) y se gestionan las categorías: crear, renombrar y eliminar, bloqueando la eliminación si la categoría tiene productos asociados. El frontend consume la API REST real sin datos mockeados: todos los `fetch` viven en `frontend/src/lib/api/` y el estado se centraliza en dos stores Zustand con indicadores de carga y errores con reintento (AC13/AC14).

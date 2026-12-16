@@ -6,9 +6,8 @@ Trabajo Final Integrador de Desarrollo Web Avanzado. Metodología: SDD (Spec-Dri
 Sin autenticación ni multi-tienda. Qué debe hacer: `specs/`. Presentación del proyecto: `README.md` (no duplicar aquí).
 
 ## 2. Stack técnico
-<!-- TODO: reemplaza por las versiones reales tras crear los proyectos (pip freeze / package.json) -->
-- Backend: Python 3.12, Django 5.x, Django REST Framework 3.15, django-cors-headers, SQLite
-- Frontend: Next.js 14.x (App Router, TypeScript estricto), React 18, Tailwind CSS 3.4, Zustand 4.x
+- Backend: Python 3.12.3, Django 6.1.4, Django REST Framework 3.18.3, django-cors-headers 4.9.0, SQLite
+- Frontend: Next.js 14.2.0 (App Router, TypeScript estricto), React 18.3.1, Tailwind CSS 4.3.3, Zustand 4.5.0
 - Comunicación: REST + JSON. API en `http://localhost:8000/api/`; frontend en `http://localhost:3000`.
 - La URL de la API se lee de `NEXT_PUBLIC_API_URL`.
 
@@ -37,6 +36,7 @@ specs/                # NNN-slug.md, .plan.md, .tasks.md, .verify.md, _template*
 
 ## 5. Comandos
 Backend (desde `backend/`):
+- El entorno virtual está en la raíz del repo (`.venv/`), no en `backend/`: usar `../.venv/bin/python manage.py ...` (o activar el venv). `python`/`python3` del sistema no tienen Django instalado.
 - `python manage.py runserver` — API en :8000
 - `python manage.py makemigrations` y `python manage.py migrate`
 - `python manage.py test` — pruebas

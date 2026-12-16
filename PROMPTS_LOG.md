@@ -118,3 +118,15 @@
 - **Problema, error o alucinación:** `npm run lint` no existía: el scaffold no instaló ESLint ni `next.config.ts` es soportado por Next 14.2 (venía de un scaffold de versión nueva, igual que `Geist` en T5); además `cacheComponents`/`partialPrefetching`/`turbopack` no existen en 14.2
 - **Cómo lo resolví:** Con autorización expresa se instaló `eslint@8.57.0` + `eslint-config-next@14.2.0`, se creó `.eslintrc.json` (`next/core-web-vitals`) y el script `lint`; `next.config.ts` se reemplazó por un `next.config.js` mínimo válido en 14.2. La página orquesta stores/componentes sin `fetch` directo; filtros vía `setFilters` (backend, ADR-002); `loading`/`error`+reintento por dominio (AC13/AC14); lista vacía con crear (AC2)
 - **Reutilizable:** sí (confirmar qué trae realmente el scaffold antes de asumir scripts/config; `next.config` debe coincidir con la versión fijada de Next)
+
+---
+
+### 2026-12-16 — Verificación final T10, corrección de contrato T11 y verificación manual de UI
+
+- **Tarea / AC:** T10 (verificación final del stack completo; todos los AC) y T11 (corrección del contrato `Product.categoria`)
+- **Modelo usado:** (actual, vía Omniroute)
+- **Prompt:** "Continua con la tarea 10" → "Sí" (corregir el contrato en tarea separada) → "Sí" (actualizar `AGENTS.md`/`DECISIONS.md`/`PROMPTS_LOG.md`)
+- **Resultado:** aceptado con ajustes
+- **Problema, error o alucinación:** `tsc` pasaba pero el contrato `Product.categoria` estaba mal tipado (`Category` en TS vs entero en la API): al editar, `product.categoria.id` era `undefined` en runtime y la categoría no se precargaba — el bug que la auditoría `verify-ac` de T10 encontró contrastando el JSON real. Además: `python`/`python3` del sistema sin Django (el venv está en la raíz, `.venv/`); las capturas headless de Chrome mostraban la página sin datos por el retardo de compilación de Next dev y porque `localhost` vs `127.0.0.1` cambiaba el origen CORS.
+- **Cómo lo resolví:** T11 corrigió `categoria: number` en `types/index.ts` y `String(product.categoria)` en `ProductForm.tsx` (la precarga quedó confirmada: «Ropa»). La verificación manual de UI se hizo con Chrome headless + CDP (WebSocket de la stdlib de Python, sin instalar nada) sobre una **copia temporal** de la BD en `/tmp/inv-verify/` —la real `backend/db.sqlite3` no se tocó— recorriendo AC1, AC3, AC7–AC12; AC13 con un proxy local que retardaba la API 2,5 s («Cargando productos…») y AC14 con el backend detenido (error + «Reintentar»). Se actualizaron las versiones reales en `AGENTS.md` §2 (Django 6.1.4, DRF 3.18.3, Tailwind 4.3.3) y la premisa falsa de ADR-005 en `DECISIONS.md`.
+- **Reutilizable:** sí (contrastar tipos TS contra el JSON real de la API, no solo `tsc`; verificar UI sobre copia temporal de la BD; el venv de este repo vive en la raíz)

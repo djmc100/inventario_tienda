@@ -67,7 +67,7 @@
 ### ADR-005 — Tipo de escritura separado del tipo de lectura (`ProductInput`)
 - **Fecha:** 2026-12-16
 - **Estado:** aceptada
-- **Contexto:** El serializer de productos expone `categoria` como objeto anidado en lectura (GET), pero en escritura (POST/PUT) es un `PrimaryKeyRelatedField` que espera el id numérico. El tipo `Product` único no puede representar ambas formas; usar `Partial<Product>` en escritura permitía enviar el objeto y fallar solo en runtime.
+- **Contexto:** El serializer de productos expone `categoria` como `PrimaryKeyRelatedField`: la API devuelve el id numérico en lectura (GET) y lo espera también en escritura (POST/PUT). El tipo TS `Product` lo declaraba erróneamente como objeto `Category` (corregido en T11: `categoria: number`); usar `Partial<Product>` en escritura permitía enviar el objeto y fallar solo en runtime.
 - **Opciones evaluadas:**
   - Usar `Partial<Product>` también para escribir, con cast en el cuerpo de la petición
   - Definir un tipo de escritura separado (`ProductInput` con `categoria: number`) en `src/types/index.ts`, usado por la capa API y los stores

@@ -7,7 +7,7 @@ Sin autenticación ni multi-tienda. Qué debe hacer: `specs/`. Presentación del
 
 ## 2. Stack técnico
 - Backend: Python 3.12.3, Django 6.1.4, Django REST Framework 3.18.3, django-cors-headers 4.9.0, SQLite
-- Frontend: Next.js 14.2.0 (App Router, TypeScript estricto), React 18.3.1, Tailwind CSS 4.3.3, Zustand 4.5.0
+- Frontend: Next.js 14.2.0 (App Router, TypeScript estricto), React 18.3.1, Tailwind CSS 3.4.3, Zustand 4.5.0
 - Comunicación: REST + JSON. API en `http://localhost:8000/api/`; frontend en `http://localhost:3000`.
 - La URL de la API se lee de `NEXT_PUBLIC_API_URL`.
 

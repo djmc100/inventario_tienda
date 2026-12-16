@@ -82,3 +82,15 @@
 - **Problema, error o alucinación:** `tsc` reveló que `productsApi.create/update` (T5) aceptaban `Partial<Product>`, donde `categoria` es el objeto anidado de lectura, pero el serializer de escritura espera el id (`PrimaryKeyRelatedField`); enviar el objeto habría fallado solo en runtime
 - **Cómo lo resolví:** Se creó `ProductInput` en `frontend/src/types/index.ts` (`categoria: number`) como tipo de escritura único y se usó en `lib/api/products.ts` y en `useProductStore`; los stores centralizan `loading`/`error` por acción y actualizan la lista sin recargar (AC3, AC7, AC8)
 - **Reutilizable:** sí (distinguir tipo de lectura vs. escritura cuando la API devuelve objetos anidados pero espera ids; `create<State>()(...)` para tipar stores Zustand en TS estricto)
+
+---
+
+### 2026-12-16 — Implementación T7: componentes base Button e Input
+
+- **Tarea / AC:** T7 (frontend: componentes base de UI `Button`, `Input`); cubre RNF2 (formularios navegables por teclado)
+- **Modelo usado:** (actual, vía Omniroute)
+- **Prompt:** "Seguimos con T7"
+- **Resultado:** aceptado a la primera
+- **Problema, error o alucinación:** Ninguno en el código; se detectó que el scaffold trae Tailwind 4.3.3 (`@import "tailwindcss"`) y no 3.4 como dice el plan, pero las clases utilitarias usadas son compatibles con ambas versiones
+- **Cómo lo resolví:** `Button` extiende `ButtonHTMLAttributes` con `type` explícito por defecto (`button`) y variantes primary/secondary/danger; `Input` extiende `InputHTMLAttributes` y añade `label`/`error` opcionales con `aria-invalid`/`aria-describedby`; ambos con foco visible para teclado. Sin ADR nuevo: es implementación prevista en el plan, no decisión de arquitectura
+- **Reutilizable:** sí (`type` explícito en botones para que «cancelar» no envíe el formulario; error de campo anunciado con `role="alert"`)

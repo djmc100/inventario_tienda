@@ -72,4 +72,16 @@
   - Usar `Partial<Product>` también para escribir, con cast en el cuerpo de la petición
   - Definir un tipo de escritura separado (`ProductInput` con `categoria: number`) en `src/types/index.ts`, usado por la capa API y los stores
 - **Decisión:** Tipo de escritura separado `ProductInput` en `src/types/index.ts` (fuente única). `Product` queda como tipo de lectura; `productsApi.create/update` y `useProductStore` consumen `ProductInput`.
-- **Consecuencias:** El contrato queda verificado por `tsc` y T5–T9 consumen un tipo honesto. Costo: mantener dos interfaces que comparten campos; si cambian las reglas de escritura, hay que actualizar `ProductInput` además del serializer.
+- **Consecuencias:** El contrato queda verificado por `tsc` y T5–T9 consumen un tipo honesto. Costo: mantener dos interfaces que comparten campos; si cambian las reglas de escritura, hay que actualizar `ProductInput` además del serializer. 
+
+---
+
+### ADR-006 — Errores de API tipados (`ApiError` con errores por campo)
+- **Fecha:** 2026-12-16
+- **Estado:** aceptada
+- **Contexto:** ADR-001 definió el formato de error (`detail` o diccionario por campo), pero el cliente de T5 lanzaba un `Error` genérico («Error 400») que perdía el mensaje por campo exigido por AC4–AC6 y AC15.
+- **Opciones evaluadas:**
+  - Dejar el `Error` genérico y mostrar solo el texto de estado HTTP
+  - Tipar el error en la capa `lib/api` como `ApiError` con `status` y `fieldErrors` (`Record<string, string[]>`), con mensaje legible construido desde el cuerpo de DRF
+- **Decisión:** `client.ts` expone `ApiError`; el mensaje une «campo: mensaje» y `fieldErrors` queda disponible para los formularios sin casts a `unknown` en cada componente. Los stores siguen guardando `error` como string para el banner global (AC14); los formularios usan `fieldErrors` para el error junto al campo.
+- **Consecuencias:** AC4–AC6 y AC15 pueden mostrar el motivo exacto del backend en español. Costo: mantener el parseo defensivo del cuerpo (arrays de strings) en un solo lugar.

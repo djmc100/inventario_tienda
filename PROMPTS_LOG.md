@@ -94,3 +94,15 @@
 - **Problema, error o alucinación:** Ninguno en el código; se detectó que el scaffold trae Tailwind 4.3.3 (`@import "tailwindcss"`) y no 3.4 como dice el plan, pero las clases utilitarias usadas son compatibles con ambas versiones
 - **Cómo lo resolví:** `Button` extiende `ButtonHTMLAttributes` con `type` explícito por defecto (`button`) y variantes primary/secondary/danger; `Input` extiende `InputHTMLAttributes` y añade `label`/`error` opcionales con `aria-invalid`/`aria-describedby`; ambos con foco visible para teclado. Sin ADR nuevo: es implementación prevista en el plan, no decisión de arquitectura
 - **Reutilizable:** sí (`type` explícito en botones para que «cancelar» no envíe el formulario; error de campo anunciado con `role="alert"`)
+
+---
+
+### 2026-12-16 — Implementación T8: componentes de dominio de productos y categorías
+
+- **Tarea / AC:** T8 (frontend: `ProductTable`, `ProductForm`, `CategoryList`, `CategoryForm`); cubre RF1, RF2, RF3, RF5; AC1, AC2, AC3, AC7, AC8, AC9
+- **Modelo usado:** (actual, vía Omniroute)
+- **Prompt:** "Continuamos con t8"
+- **Resultado:** aceptado con ajustes
+- **Problema, error o alucinación:** `tsc` pasaba, pero el cliente de T5 descartaba el cuerpo de error de DRF y solo lanzaba «Error 400», perdiendo el motivo por campo necesario para AC4–AC6; además, la lista de categorías debía mostrar el bloqueo AC15 sin duplicar el manejo global de errores de la página (T9)
+- **Cómo lo resolví:** Se corrigió `client.ts` con `ApiError` tipada (`status` + `fieldErrors`, sin `unknown` suelto) en línea con ADR-001; `ProductTable`/`CategoryList` piden confirmación inline antes de eliminar (RF4, AC8/AC9); los formularios validan localmente, escriben con `ProductInput` vía store y mapean `fieldErrors` bajo cada campo
+- **Reutilizable:** sí (confirmación inline de borrado sin modal; `ApiError.fieldErrors` para errores 400 de DRF; no duplicar el banner global de error en componentes de lista)

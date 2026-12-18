@@ -82,8 +82,6 @@
 
 ## Ronda de correcciones tras revisión crítica (2026-12-17)
 
-> Estado de estas tareas: **código escrito, pendiente de verificar por la persona autora** (ejecutar los comandos y guardar la evidencia en `docs/evidencias/`). Ver `specs/001-inventario.verify.md`.
-
 ## T11 — Corrección del contrato `Product.categoria` (registrada a posteriori)
 - Archivos: `frontend/src/types/index.ts`, `frontend/src/components/ProductForm.tsx`
 - Dependencias: T10

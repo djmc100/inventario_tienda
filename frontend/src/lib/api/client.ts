@@ -1,5 +1,8 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
+const NETWORK_ERROR_MESSAGE =
+  'No se pudo conectar con el servidor. Comprueba que el backend esté en marcha e inténtalo de nuevo.';
+
 /** Error de la API: conserva el diccionario de errores por campo que devuelve DRF. */
 export class ApiError extends Error {
   readonly status: number;
@@ -44,7 +47,11 @@ function buildApiError(status: number, body: unknown): ApiError {
     }
   }
 
-  return new ApiError(`Error ${status}`, status, null);
+  const fallback =
+    status >= 500
+      ? 'El servidor tuvo un problema. Inténtalo de nuevo más tarde.'
+      : `No se pudo completar la operación (código ${status}).`;
+  return new ApiError(fallback, status, null);
 }
 
 async function request<T>(
@@ -53,14 +60,23 @@ async function request<T>(
 ): Promise<T> {
   const url = `${API_BASE}${path}`;
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string>),
+    ...(options.headers as Record<string, string> | undefined),
   };
+  // Solo las peticiones con cuerpo declaran JSON (evita preflight innecesario en GET/DELETE).
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+    });
+  } catch {
+    // fetch solo lanza si no hay conexión con el servidor (backend apagado, red caída...).
+    throw new ApiError(NETWORK_ERROR_MESSAGE, 0, null);
+  }
 
   if (!response.ok) {
     const errorBody: unknown = await response.json().catch(() => null);

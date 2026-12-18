@@ -22,7 +22,7 @@ export function ProductForm({
 }: ProductFormProps) {
   const createProduct = useProductStore((state) => state.createProduct);
   const updateProduct = useProductStore((state) => state.updateProduct);
-  const loading = useProductStore((state) => state.loading);
+  const saving = useProductStore((state) => state.saving);
   const categories = useCategoryStore((state) => state.categories);
 
   const [nombre, setNombre] = useState<string>(product?.nombre ?? "");
@@ -49,7 +49,9 @@ export function ProductForm({
     if (!nombre.trim()) {
       localErrors.nombre = "El nombre es obligatorio.";
     }
-    if (precio.trim() === "" || Number.isNaN(Number(precio)) || Number(precio) < 0) {
+    if (precio.trim() === "" || Number.isNaN(Number(precio))) {
+      localErrors.precio = "Indica un precio válido.";
+    } else if (Number(precio) < 0) {
       localErrors.precio = "El precio no puede ser negativo.";
     }
     const stockNumber = Number(stock);
@@ -122,7 +124,7 @@ export function ProductForm({
           value={nombre}
           onChange={(event) => setNombre(event.target.value)}
           error={fieldErrors.nombre}
-          disabled={loading}
+          disabled={saving}
         />
         <Input
           id="producto-sku"
@@ -130,7 +132,7 @@ export function ProductForm({
           value={sku}
           onChange={(event) => setSku(event.target.value)}
           error={fieldErrors.sku}
-          disabled={loading}
+          disabled={saving}
         />
       </div>
 
@@ -144,7 +146,7 @@ export function ProductForm({
           value={precio}
           onChange={(event) => setPrecio(event.target.value)}
           error={fieldErrors.precio}
-          disabled={loading}
+          disabled={saving}
         />
         <Input
           id="producto-stock"
@@ -155,7 +157,7 @@ export function ProductForm({
           value={stock}
           onChange={(event) => setStock(event.target.value)}
           error={fieldErrors.stock}
-          disabled={loading}
+          disabled={saving}
         />
       </div>
 
@@ -170,7 +172,7 @@ export function ProductForm({
           id="producto-categoria"
           value={categoria}
           onChange={(event) => setCategoria(event.target.value)}
-          disabled={loading}
+          disabled={saving}
           aria-invalid={fieldErrors.categoria ? true : undefined}
           aria-describedby={
             fieldErrors.categoria ? "producto-categoria-error" : undefined
@@ -205,13 +207,13 @@ export function ProductForm({
         <Button
           type="button"
           variant="secondary"
-          disabled={loading}
+          disabled={saving}
           onClick={onCancel}
         >
           Cancelar
         </Button>
-        <Button type="submit" disabled={loading}>
-          {loading ? "Guardando…" : isEditing ? "Guardar cambios" : "Crear producto"}
+        <Button type="submit" disabled={saving}>
+          {saving ? "Guardando…" : isEditing ? "Guardar cambios" : "Crear producto"}
         </Button>
       </div>
     </form>

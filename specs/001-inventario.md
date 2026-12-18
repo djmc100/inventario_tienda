@@ -59,7 +59,7 @@ Relación: una categoría tiene muchos productos; un producto pertenece a una ca
 - AC15: Dada una categoría con productos asociados, cuando intento eliminarla, entonces no se elimina y veo un mensaje que explica el motivo.
 
 ## 8. Preguntas abiertas
-- [ ] ¿El umbral de stock bajo (5) es fijo o debería poder cambiarse?
-- [ ] ¿El SKU lo escribe la persona o se genera solo?
-- [ ] ¿Qué pasa al eliminar una categoría con productos: bloquear o dejar los productos sin categoría?
-- [ ] ¿El precio necesita indicar moneda?
+- [x] ¿El umbral de stock bajo (5) es fijo o debería poder cambiarse? → Fijo en 5 (plan D5).
+- [x] ¿El SKU lo escribe la persona o se genera solo? → Lo escribe la persona (plan D6).
+- [x] ¿Qué pasa al eliminar una categoría con productos: bloquear o dejar los productos sin categoría? → Se bloquea (plan D7, AC15).
+- [x] ¿El precio necesita indicar moneda? → No: solo número con 2 decimales (plan D8).

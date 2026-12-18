@@ -29,14 +29,16 @@ specs/                # NNN-slug.md, .plan.md, .tasks.md, .verify.md, _template*
 
 ## 4. Convenciones
 - Componentes: PascalCase, un componente por archivo. Hooks: prefijo `use`. Tipos: PascalCase sin prefijo `I`.
-- Stores Zustand: `useProductStore`, `useCategoryStore`; cada uno con `loading`, `error` y datos.
+- Stores Zustand: `useProductStore`, `useCategoryStore`; cada uno con `loading` (carga de la lista), `saving` (crear/editar/eliminar en curso), `error` (solo carga de la lista) y datos. Los errores de crear/editar/eliminar los muestra quien llama (formulario o fila), no el store.
+- Tras crear, editar o eliminar, el store vuelve a pedir la lista al backend (respeta orden y filtros activos).
+- Idioma: el dominio va en español (modelos, campos de la API, textos de la UI); la infraestructura de código en inglés (`loading`, `saving`, `fetchProducts`).
 - Imports con alias `@/`. Estilos solo con Tailwind.
 - Los tipos TS reflejan el JSON de la API tal cual (campos en snake_case; los decimales llegan como string).
 - Python: PEP 8, snake_case. Modelos en singular (`Product`), `ProductSerializer`, `ProductViewSet`. Validación en los serializers.
 
 ## 5. Comandos
 Backend (desde `backend/`):
-- El entorno virtual está en la raíz del repo (`.venv/`), no en `backend/`: usar `../.venv/bin/python manage.py ...` (o activar el venv). `python`/`python3` del sistema no tienen Django instalado.
+- Trabaja con el entorno virtual activado (`.venv/` en la raíz del repo, no versionado; ver README para crearlo).
 - `python manage.py runserver` — API en :8000
 - `python manage.py makemigrations` y `python manage.py migrate`
 - `python manage.py test` — pruebas
@@ -61,7 +63,8 @@ Frontend (desde `frontend/`):
 ## 7. DO / DON'T
 DO:
 - Usar TypeScript estricto, con tipos explícitos en funciones públicas y en la capa `lib/api/`.
-- Validar en los serializers: precio ≥ 0, stock entero ≥ 0, SKU único, nombre obligatorio.
+- Validar en los serializers: precio ≥ 0, stock entero ≥ 0, SKU único, nombre obligatorio. Las reglas de integridad también viven en el modelo (`PROTECT`, `PositiveIntegerField`).
+- Dejar las reglas de negocio en el backend (p. ej. el umbral de stock bajo): el frontend usa el campo calculado `stock_bajo`.
 - Mostrar estados de carga y de error en toda pantalla que llame a la API.
 - Citar el AC o la tarea concreta al reportar que algo está terminado.
 
@@ -69,7 +72,7 @@ DON'T:
 - No uses `any` (usa `unknown` y acota). No uses datos mockeados fijos: la UI consume la API real.
 - No hagas `fetch` fuera de `src/lib/api/`.
 - No instales dependencias sin preguntar antes.
-- No leas, imprimas ni commitees `.env`, `SECRET_KEY` ni credenciales.
+- No leas, imprimas ni commitees `.env`, `SECRET_KEY` ni credenciales (se configuran por variables de entorno; ver `.env.example`).
 - No ejecutes comandos destructivos (`rm`, `migrate`, `flush`, `git reset --hard`) sin confirmación explícita.
 - No toques archivos que no estén en la tarea actual. No añadas funcionalidad listada en los non-goals de la spec.
 - No modifiques la spec sin pedir permiso: si ves un problema en ella, repórtalo aparte.

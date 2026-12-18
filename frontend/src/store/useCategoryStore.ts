@@ -4,74 +4,70 @@ import type { Category } from '@/types';
 
 interface CategoryState {
   categories: Category[];
+  /** Carga de la lista de categorías. */
   loading: boolean;
+  /** Crear, renombrar o eliminar en curso. */
+  saving: boolean;
+  /** Solo errores al cargar la lista. Los errores de crear/renombrar/eliminar los gestiona quien llama. */
   error: string | null;
-  fetchCategories: () => Promise<void>;
+  fetchCategories: (options?: { silent?: boolean }) => Promise<void>;
   createCategory: (nombre: string) => Promise<Category>;
   updateCategory: (id: number, nombre: string) => Promise<Category>;
   deleteCategory: (id: number) => Promise<void>;
 }
 
 function toErrorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : 'Error al cargar las categorías.';
+  return err instanceof Error ? err.message : 'No se pudieron cargar las categorías.';
 }
 
-export const useCategoryStore = create<CategoryState>()((set) => ({
+export const useCategoryStore = create<CategoryState>()((set, get) => ({
   categories: [],
   loading: false,
+  saving: false,
   error: null,
 
-  fetchCategories: async () => {
-    set({ loading: true, error: null });
+  fetchCategories: async (options) => {
+    if (!options?.silent) {
+      set({ loading: true, error: null });
+    }
     try {
       const categories = await categoriesApi.list();
-      set({ categories, loading: false });
+      set({ categories, loading: false, error: null });
     } catch (err) {
       set({ loading: false, error: toErrorMessage(err) });
     }
   },
 
+  // Se vuelve a pedir la lista para conservar el orden alfabético que define el backend.
   createCategory: async (nombre) => {
-    set({ loading: true, error: null });
+    set({ saving: true });
     try {
       const created = await categoriesApi.create({ nombre });
-      set((state) => ({
-        categories: [...state.categories, created],
-        loading: false,
-      }));
+      await get().fetchCategories({ silent: true });
       return created;
-    } catch (err) {
-      set({ loading: false, error: toErrorMessage(err) });
-      throw err;
+    } finally {
+      set({ saving: false });
     }
   },
 
   updateCategory: async (id, nombre) => {
-    set({ loading: true, error: null });
+    set({ saving: true });
     try {
       const updated = await categoriesApi.update(id, { nombre });
-      set((state) => ({
-        categories: state.categories.map((c) => (c.id === id ? updated : c)),
-        loading: false,
-      }));
+      await get().fetchCategories({ silent: true });
       return updated;
-    } catch (err) {
-      set({ loading: false, error: toErrorMessage(err) });
-      throw err;
+    } finally {
+      set({ saving: false });
     }
   },
 
   deleteCategory: async (id) => {
-    set({ loading: true, error: null });
+    set({ saving: true });
     try {
       await categoriesApi.delete(id);
-      set((state) => ({
-        categories: state.categories.filter((c) => c.id !== id),
-        loading: false,
-      }));
-    } catch (err) {
-      set({ loading: false, error: toErrorMessage(err) });
-      throw err;
+      await get().fetchCategories({ silent: true });
+    } finally {
+      set({ saving: false });
     }
   },
 }));

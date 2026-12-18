@@ -12,26 +12,22 @@ interface CategoryListProps {
 export function CategoryList({ onEdit }: CategoryListProps) {
   const categories = useCategoryStore((state) => state.categories);
   const deleteCategory = useCategoryStore((state) => state.deleteCategory);
-  const loading = useCategoryStore((state) => state.loading);
-  const error = useCategoryStore((state) => state.error);
+  const saving = useCategoryStore((state) => state.saving);
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function handleConfirmDelete(id: number): Promise<void> {
+    setDeleteError(null);
     try {
       await deleteCategory(id);
-    } catch {
-      // El store ya guardó el mensaje (p. ej. AC15: categoría con productos).
+    } catch (err) {
+      // Por ejemplo AC15: la categoría tiene productos asociados.
+      setDeleteError(
+        err instanceof Error ? err.message : "No se pudo eliminar la categoría."
+      );
     } finally {
       setPendingDeleteId(null);
     }
-  }
-
-  if (error) {
-    return (
-      <p role="alert" className="text-sm text-red-600">
-        {error}
-      </p>
-    );
   }
 
   if (categories.length === 0) {
@@ -56,14 +52,20 @@ export function CategoryList({ onEdit }: CategoryListProps) {
   }
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="space-y-3">
+      {deleteError ? (
+        <p role="alert" className="text-sm font-medium text-red-600">
+          {deleteError}
+        </p>
+      ) : null}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {categories.map((category) => {
         const isPendingDelete = pendingDeleteId === category.id;
 
         return (
           <div
             key={category.id}
-            className="group relative flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+            className="relative flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
           >
             <span className="text-sm font-medium text-slate-900">
               {category.nombre}
@@ -75,7 +77,7 @@ export function CategoryList({ onEdit }: CategoryListProps) {
                 <Button
                   variant="danger"
                   className="h-7 px-2 text-xs"
-                  disabled={loading}
+                  disabled={saving}
                   onClick={() => void handleConfirmDelete(category.id)}
                 >
                   Sí
@@ -83,14 +85,17 @@ export function CategoryList({ onEdit }: CategoryListProps) {
                 <Button
                   variant="secondary"
                   className="h-7 px-2 text-xs"
-                  disabled={loading}
-                  onClick={() => setPendingDeleteId(null)}
+                  disabled={saving}
+                  onClick={() => {
+                    setPendingDeleteId(null);
+                    setDeleteError(null);
+                  }}
                 >
                   No
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+              <div className="flex items-center gap-1">
                 <Button
                   variant="secondary"
                   className="h-7 px-2.5 text-xs"
@@ -112,6 +117,7 @@ export function CategoryList({ onEdit }: CategoryListProps) {
           </div>
         );
       })}
+      </div>
     </div>
   );
 }

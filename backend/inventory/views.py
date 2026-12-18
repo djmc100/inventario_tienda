@@ -1,45 +1,57 @@
-from django.db import models
-from rest_framework import viewsets
+from django.db.models import ProtectedError, Q
+from rest_framework import status, viewsets
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
-from rest_framework import status
 
-from .models import Category, Product
+from .models import LOW_STOCK_THRESHOLD, Category, Product
 from .serializers import CategorySerializer, ProductSerializer
+
+MSG_CATEGORIA_CON_PRODUCTOS = (
+    'No se puede eliminar la categoría porque tiene productos asociados.'
+)
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
-    lookup_field = 'pk'
     serializer_class = CategorySerializer
 
     def destroy(self, request, *args, **kwargs):
-        instance = self.get_object()
-        if instance.productos.exists():
+        # La protección real está en el modelo (on_delete=PROTECT); aquí solo se
+        # traduce ese error a una respuesta 409 con un mensaje claro.
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
             return Response(
-                {'detail': 'No se puede eliminar la categoría porque tiene productos asociados.'},
-                status=status.HTTP_400_BAD_REQUEST,
+                {'detail': MSG_CATEGORIA_CON_PRODUCTOS},
+                status=status.HTTP_409_CONFLICT,
             )
-        return super().destroy(request, *args, **kwargs)
 
 
 class ProductViewSet(viewsets.ModelViewSet):
-    queryset = Product.objects.all()
-    lookup_field = 'pk'
+    # select_related evita una consulta extra por producto al leer categoria_nombre.
+    queryset = Product.objects.select_related('categoria')
     serializer_class = ProductSerializer
 
     def get_queryset(self):
-        queryset = Product.objects.all()
-        search = self.request.query_params.get('search', None)
-        category = self.request.query_params.get('category', None)
-        stock_low = self.request.query_params.get('stock_low', None)
+        queryset = super().get_queryset()
+        if self.action != 'list':
+            return queryset
+
+        params = self.request.query_params
+        search = params.get('search', '').strip()
+        category = params.get('category', '').strip()
+        stock_low = params.get('stock_low', '').strip().lower()
 
         if search:
             queryset = queryset.filter(
-                models.Q(nombre__icontains=search) | models.Q(sku__icontains=search)
+                Q(nombre__icontains=search) | Q(sku__icontains=search)
             )
         if category:
-            queryset = queryset.filter(categoria_id=category)
-        if stock_low == 'true':
-            queryset = queryset.filter(stock__lte=5)
-
+            if not (category.isascii() and category.isdigit()):
+                raise ValidationError(
+                    {'category': ['Debe ser el id numérico de una categoría.']}
+                )
+            queryset = queryset.filter(categoria_id=int(category))
+        if stock_low in ('true', '1'):
+            queryset = queryset.filter(stock__lte=LOW_STOCK_THRESHOLD)
         return queryset

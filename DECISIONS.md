@@ -1,10 +1,8 @@
 # DECISIONS.md — Registro de decisiones de arquitectura (ADR)
 
-> Mínimo 3 ADRs, en orden cronológico. Escríbelos cuando tomes la decisión de verdad, con tu justificación. Temas posibles: forma de la API y de los errores, filtros en backend o frontend, organización del estado con Zustand, autenticación (o por qué no hay), manejo de decimales.
-
 ## Plantilla
 
-### ADR-001 — [título corto]
+### ADR-XXX — [título corto]
 - **Fecha:** AAAA-MM-DD
 - **Estado:** aceptada
 - **Contexto:** ¿qué problema había?
@@ -85,3 +83,30 @@
   - Tipar el error en la capa `lib/api` como `ApiError` con `status` y `fieldErrors` (`Record<string, string[]>`), con mensaje legible construido desde el cuerpo de DRF
 - **Decisión:** `client.ts` expone `ApiError`; el mensaje une «campo: mensaje» y `fieldErrors` queda disponible para los formularios sin casts a `unknown` en cada componente. Los stores siguen guardando `error` como string para el banner global (AC14); los formularios usan `fieldErrors` para el error junto al campo.
 - **Consecuencias:** AC4–AC6 y AC15 pueden mostrar el motivo exacto del backend en español. Costo: mantener el parseo defensivo del cuerpo (arrays de strings) en un solo lugar.
+
+---
+
+### ADR-007 — Integridad de categorías en el modelo (`PROTECT`) y respuesta 409
+- **Fecha:** 2026-12-17
+- **Estado:** aceptada
+- **Contexto:** AC15 prohibía borrar categorías con productos, pero el bloqueo estaba solo en la vista y el modelo usaba `CASCADE`. Cualquier borrado fuera del viewset (admin, shell, otra vista) habría eliminado los productos en silencio. Surgió de una revisión crítica del proyecto realizada con Claude (chat).
+- **Opciones evaluadas:** (a) mantener `CASCADE` y la comprobación en la vista; (b) `PROTECT` en el modelo y traducir `ProtectedError` en la vista; (c) `SET_NULL` (productos sin categoría).
+- **Decisión:** (b). La base lo garantiza y la API responde 409 Conflict con un mensaje claro. (c) se descartó porque `categoria` es obligatoria. Además, `stock` pasa a `PositiveIntegerField` y `precio` lleva `MinValueValidator(0)`.
+- **Consecuencias:** hay una migración nueva (`0002`). El frontend solo necesita mostrar el `detail` del error. Reemplaza el 400 de ADR-001 para este caso.
+
+### ADR-008 — El umbral de stock bajo vive solo en el backend (`stock_bajo`)
+- **Fecha:** 2026-12-17
+- **Estado:** aceptada
+- **Contexto:** el valor 5 estaba repetido en la vista, en la tabla del frontend y en la spec, y la tabla añadía un tramo ≤ 10 que la spec no define.
+- **Opciones evaluadas:** (a) constante duplicada en ambos lados; (b) endpoint o configuración que exponga el umbral; (c) campo calculado `stock_bajo` en cada producto.
+- **Decisión:** (c). `LOW_STOCK_THRESHOLD` existe una sola vez y la API devuelve `stock_bajo`; el frontend solo lo muestra.
+- **Consecuencias:** cambiar el umbral toca un único archivo. El contrato crece con un campo de solo lectura (`stock_bajo: boolean` en el tipo `Product`).
+
+### ADR-009 — Estado de listas: volver a pedir al servidor y separar `loading`, `saving` y `error`
+- **Fecha:** 2026-12-17
+- **Estado:** aceptada
+- **Contexto:** el store parchaba la lista en local tras crear o editar, lo que contradecía ADR-002: el orden no coincidía con el del backend, se ignoraban los filtros activos y renombrar una categoría dejaba el nombre viejo en la tabla. Además un único `loading`/`error` mezclaba la carga con las acciones, y las respuestas lentas podían pisar a las nuevas.
+- **Opciones evaluadas:** (a) seguir parchando en local; (b) volver a pedir la lista tras cada cambio; (c) añadir una librería de datos del servidor (descartada: dependencia nueva).
+- **Decisión:** (b), con `fetchProducts({ silent })` para no mostrar el esqueleto, estados `loading` (lista), `saving` (acciones) y `error` (solo carga), y un identificador de petición que descarta respuestas obsoletas. La búsqueda de texto espera 300 ms.
+- **Consecuencias:** una petición extra por cada cambio a cambio de coherencia con el servidor. Los errores de acción los muestra quien los provoca (formulario o fila).
+

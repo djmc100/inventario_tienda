@@ -5,30 +5,23 @@ import { useProductStore } from "@/store/useProductStore";
 import type { Product } from "@/types";
 import { Button } from "@/components/ui/Button";
 
-// Formato de moneda para presentar precios
-function formatCurrency(value: string): string {
+// El precio no lleva moneda (decisión D8 del plan): solo número con 2 decimales.
+function formatPrice(value: string): string {
   const num = parseFloat(value);
   if (isNaN(num)) return value;
   return new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(num);
 }
 
-// Badge de stock según nivel
-function StockBadge({ stock }: { stock: number }) {
-  if (stock <= 5) {
+// El umbral de "stock bajo" lo calcula el backend (campo `stock_bajo`); aquí solo se muestra.
+function StockBadge({ stock, bajo }: { stock: number; bajo: boolean }) {
+  if (bajo) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 border border-red-100">
         <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-        {stock}
-      </span>
-    );
-  }
-  if (stock <= 10) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 border border-amber-100">
-        {stock}
+        {stock} · bajo
       </span>
     );
   }
@@ -46,14 +39,18 @@ interface ProductTableProps {
 
 export function ProductTable({ products, onEdit }: ProductTableProps) {
   const deleteProduct = useProductStore((state) => state.deleteProduct);
-  const loading = useProductStore((state) => state.loading);
+  const saving = useProductStore((state) => state.saving);
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function handleConfirmDelete(id: number): Promise<void> {
+    setDeleteError(null);
     try {
       await deleteProduct(id);
-    } catch {
-      // El store ya guardó el mensaje en `error`; la página lo muestra con reintento (AC14).
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "No se pudo eliminar el producto."
+      );
     } finally {
       setPendingDeleteId(null);
     }
@@ -61,6 +58,11 @@ export function ProductTable({ products, onEdit }: ProductTableProps) {
 
   return (
     <div className="overflow-x-auto">
+      {deleteError ? (
+        <p role="alert" className="mb-3 text-sm font-medium text-red-600">
+          {deleteError}
+        </p>
+      ) : null}
       <table className="min-w-full divide-y divide-slate-200">
         <thead>
           <tr className="bg-slate-50">
@@ -115,10 +117,10 @@ export function ProductTable({ products, onEdit }: ProductTableProps) {
                   {product.sku}
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-700 tabular-nums">
-                  {formatCurrency(product.precio)}
+                  {formatPrice(product.precio)}
                 </td>
                 <td className="px-4 py-3">
-                  <StockBadge stock={product.stock} />
+                  <StockBadge stock={product.stock} bajo={product.stock_bajo} />
                 </td>
                 <td className="px-4 py-3">
                   <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
@@ -131,15 +133,18 @@ export function ProductTable({ products, onEdit }: ProductTableProps) {
                       <span className="text-sm text-slate-600">¿Eliminar?</span>
                       <Button
                         variant="danger"
-                        disabled={loading}
+                        disabled={saving}
                         onClick={() => void handleConfirmDelete(product.id)}
                       >
                         Sí
                       </Button>
                       <Button
                         variant="secondary"
-                        disabled={loading}
-                        onClick={() => setPendingDeleteId(null)}
+                        disabled={saving}
+                        onClick={() => {
+                    setPendingDeleteId(null);
+                    setDeleteError(null);
+                  }}
                       >
                         No
                       </Button>

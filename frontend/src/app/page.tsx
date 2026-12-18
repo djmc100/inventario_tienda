@@ -44,38 +44,37 @@ export default function HomePage() {
   const [categoryFormMode, setCategoryFormMode] =
     useState<CategoryFormMode>(null);
 
+  const hayFiltros = Boolean(search.trim() || categoryFilter || stockLow);
+
   useEffect(() => {
-    void fetchProducts();
     void fetchCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function handleSearchChange(value: string): void {
-    setSearch(value);
-    setFilters({
-      search: value.trim() || undefined,
-      category: categoryFilter || undefined,
-      stock_low: stockLow || undefined,
-    });
-  }
+  // Una sola vía para filtrar: cualquier cambio de filtros se envía al backend.
+  // El texto de búsqueda espera 300 ms tras la última pulsación para no lanzar una petición
+  // por cada tecla; también hace la primera carga de la lista al montar la página.
+  useEffect(() => {
+    const delay = search ? 300 : 0;
+    const timer = setTimeout(() => {
+      setFilters({
+        search: search.trim() || undefined,
+        category: categoryFilter || undefined,
+        stock_low: stockLow || undefined,
+      });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [search, categoryFilter, stockLow, setFilters]);
 
-  function handleCategoryChange(value: string): void {
-    setCategoryFilter(value);
-    setFilters({
-      search: search.trim() || undefined,
-      category: value || undefined,
-      stock_low: stockLow || undefined,
-    });
-  }
-
-  function handleStockLowChange(checked: boolean): void {
-    setStockLow(checked);
-    setFilters({
-      search: search.trim() || undefined,
-      category: categoryFilter || undefined,
-      stock_low: checked || undefined,
-    });
-  }
+  // Si se elimina la categoría que estaba filtrando la lista, se vuelve a "Todas las categorías".
+  useEffect(() => {
+    if (
+      categoryFilter &&
+      !categories.some((category) => String(category.id) === categoryFilter)
+    ) {
+      setCategoryFilter("");
+    }
+  }, [categories, categoryFilter]);
 
   return (
     <main className="min-h-screen bg-slate-100 py-8">
@@ -103,7 +102,8 @@ export default function HomePage() {
                   Productos
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  {products.length} producto{products.length !== 1 ? "s" : ""} registrad{products.length !== 1 ? "os" : "o"}
+                  {hayFiltros ? "Mostrando" : "Hay"} {products.length} producto{products.length !== 1 ? "s" : ""}
+                  {hayFiltros ? " con los filtros aplicados" : ""}
                 </p>
               </div>
               <Button onClick={() => setProductFormMode({ kind: "create" })}>
@@ -117,16 +117,18 @@ export default function HomePage() {
                 <Input
                   id="filtro-busqueda"
                   placeholder="Buscar por nombre o SKU..."
+                  aria-label="Buscar por nombre o SKU"
                   value={search}
-                  onChange={(event) => handleSearchChange(event.target.value)}
+                  onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
 
               <div className="min-w-40">
                 <select
                   id="filtro-categoria"
+                  aria-label="Filtrar por categoría"
                   value={categoryFilter}
-                  onChange={(event) => handleCategoryChange(event.target.value)}
+                  onChange={(event) => setCategoryFilter(event.target.value)}
                   className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 >
                   <option value="">Todas las categorías</option>
@@ -142,7 +144,7 @@ export default function HomePage() {
                 <input
                   type="checkbox"
                   checked={stockLow}
-                  onChange={(event) => handleStockLowChange(event.target.checked)}
+                  onChange={(event) => setStockLow(event.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                 />
                 Solo stock bajo
@@ -158,6 +160,11 @@ export default function HomePage() {
                     : "Nuevo producto"}
                 </h3>
                 <ProductForm
+                  key={
+                    productFormMode.kind === "edit"
+                      ? `producto-${productFormMode.product.id}`
+                      : "producto-nuevo"
+                  }
                   product={
                     productFormMode.kind === "edit"
                       ? productFormMode.product
@@ -197,12 +204,22 @@ export default function HomePage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                     </svg>
                   }
-                  title="No hay productos para mostrar"
-                  description="Comienza agregando tu primer producto al inventario."
+                  title={
+                    hayFiltros
+                      ? "Ningún producto coincide con los filtros"
+                      : "No hay productos para mostrar"
+                  }
+                  description={
+                    hayFiltros
+                      ? "Prueba con otra búsqueda o quita algún filtro."
+                      : "Comienza agregando tu primer producto al inventario."
+                  }
                   action={
-                    <Button onClick={() => setProductFormMode({ kind: "create" })}>
-                      + Crear producto
-                    </Button>
+                    hayFiltros ? undefined : (
+                      <Button onClick={() => setProductFormMode({ kind: "create" })}>
+                        + Crear producto
+                      </Button>
+                    )
                   }
                 />
               ) : (
@@ -250,12 +267,21 @@ export default function HomePage() {
                     : "Nueva categoría"}
                 </h3>
                 <CategoryForm
+                  key={
+                    categoryFormMode.kind === "edit"
+                      ? `categoria-${categoryFormMode.category.id}`
+                      : "categoria-nueva"
+                  }
                   category={
                     categoryFormMode.kind === "edit"
                       ? categoryFormMode.category
                       : null
                   }
-                  onSuccess={() => setCategoryFormMode(null)}
+                  onSuccess={() => {
+                    setCategoryFormMode(null);
+                    // El nombre de la categoría viaja dentro de cada producto: se vuelve a pedir la lista.
+                    void fetchProducts({ silent: true });
+                  }}
                   onCancel={() => setCategoryFormMode(null)}
                 />
               </div>

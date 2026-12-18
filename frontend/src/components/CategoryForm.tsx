@@ -21,7 +21,7 @@ export function CategoryForm({
 }: CategoryFormProps) {
   const createCategory = useCategoryStore((state) => state.createCategory);
   const updateCategory = useCategoryStore((state) => state.updateCategory);
-  const loading = useCategoryStore((state) => state.loading);
+  const saving = useCategoryStore((state) => state.saving);
 
   const [nombre, setNombre] = useState<string>(category?.nombre ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function CategoryForm({
         value={nombre}
         onChange={(event) => setNombre(event.target.value)}
         error={error ?? undefined}
-        disabled={loading}
+        disabled={saving}
       />
 
       {error ? (
@@ -81,13 +81,13 @@ export function CategoryForm({
         <Button
           type="button"
           variant="secondary"
-          disabled={loading}
+          disabled={saving}
           onClick={onCancel}
         >
           Cancelar
         </Button>
-        <Button type="submit" disabled={loading}>
-          {loading
+        <Button type="submit" disabled={saving}>
+          {saving
             ? "Guardando…"
             : isEditing
               ? "Guardar cambios"

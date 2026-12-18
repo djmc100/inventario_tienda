@@ -9,7 +9,6 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: [
-          'var(--font-inter)',
           'system-ui',
           '-apple-system',
           'Segoe UI',

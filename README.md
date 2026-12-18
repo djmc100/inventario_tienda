@@ -26,7 +26,7 @@ python3 -m venv ../.venv        # solo la primera vez; el venv de este repo vive
 ../.venv/bin/python manage.py runserver   # API en http://localhost:8000/api/
 ```
 
-> En este repo el entorno virtual ya existe en la raíz (`.venv/`): alcanza con usar `../.venv/bin/python`. Los `python`/`python3` del sistema no tienen Django instalado.
+> El entorno virtual (`.venv/`) no se versiona: créalo con el primer comando. En Windows usa `..\.venv\Scripts\python` en lugar de `../.venv/bin/python`.
 
 ### Frontend (Next.js)
 
@@ -36,13 +36,13 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
-Sin configuración adicional: la URL de la API se lee de `NEXT_PUBLIC_API_URL` y, si no está definida, `client.ts` usa por defecto `http://localhost:8000/api`. Para apuntar a otro host: `NEXT_PUBLIC_API_URL=http://localhost:8000/api npm run dev`.
+Sin configuración adicional: la URL de la API se lee de `NEXT_PUBLIC_API_URL` y, si no está definida, `client.ts` usa por defecto `http://localhost:8000/api`. En el backend, `DJANGO_SECRET_KEY` y `DJANGO_DEBUG` son opcionales en desarrollo (ver `.env.example`).
 
 ### Verificación
 
 ```bash
 # Backend, desde backend/ con el venv activo:
-python manage.py test           # 21 pruebas
+python manage.py test           # pruebas del backend (modelos, serializers y API)
 
 # Frontend, desde frontend/:
 npx tsc --noEmit                # tipos sin errores
@@ -52,8 +52,8 @@ npm run lint                    # sin advertencias
 ## Funcionalidades
 
 - **Productos:** listar, crear, editar y eliminar (con confirmación). Se rechazan precio negativo, stock negativo o no entero, SKU repetido y nombre vacío, con mensaje de error por campo.
-- **Categorías:** crear, renombrar y eliminar (bloqueado si tiene productos asociados).
-- **Búsqueda y filtros:** por nombre o SKU, por categoría y solo stock bajo (≤ 5), del lado del backend.
+- **Categorías:** crear, renombrar y eliminar (bloqueado con respuesta 409 si tiene productos asociados; además el modelo usa `PROTECT`).
+- **Búsqueda y filtros:** por nombre o SKU, por categoría y solo stock bajo (≤ 5, calculado por el backend), del lado del servidor. La búsqueda espera 300 ms tras la última tecla.
 - **Estados de UI:** lista vacía con opción de crear, indicador de carga y mensaje de error con botón «Reintentar».
 
 ## Estructura
@@ -74,5 +74,6 @@ specs/              # spec, plan, tareas y verificación (verify.md) del flujo S
 - `AGENTS.md`: stack, estructura, convenciones, comandos y flujo SDD del proyecto.
 - `.skills/`: skills del flujo (`spec-to-plan`, `plan-to-tasks`, `verify-ac`).
 - `specs/`: `001-inventario.md` (spec), `.plan.md`, `.tasks.md` y `.verify.md` (evidencia por criterio de aceptación).
-- `DECISIONS.md`: registro de decisiones de arquitectura (ADR-001 a ADR-006).
+- `DECISIONS.md`: registro de decisiones de arquitectura (ADR-001 a ADR-009).
+- `docs/evidencias/`: capturas y salidas de comandos que respaldan cada criterio de aceptación.
 - `PROMPTS_LOG.md`: bitácora de sesiones con el agente.

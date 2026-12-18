@@ -79,3 +79,49 @@
 | AC13 | T6, T9 | `npx tsc --noEmit` |
 | AC14 | T6, T9 | `npx tsc --noEmit` |
 | AC15 | T2 | `python manage.py test` |
+
+## Ronda de correcciones tras revisión crítica (2026-12-17)
+
+> Estado de estas tareas: **código escrito, pendiente de verificar por la persona autora** (ejecutar los comandos y guardar la evidencia en `docs/evidencias/`). Ver `specs/001-inventario.verify.md`.
+
+## T11 — Corrección del contrato `Product.categoria` (registrada a posteriori)
+- Archivos: `frontend/src/types/index.ts`, `frontend/src/components/ProductForm.tsx`
+- Dependencias: T10
+- Verificación: `npx tsc --noEmit`; precarga de la categoría al editar
+- Cubre: AC7. Detalle en `PROMPTS_LOG.md` (2026-12-16) y ADR-005.
+
+## T12 — Backend: integridad en el modelo
+- Archivos: `backend/inventory/models.py`, `backend/inventory/migrations/0002_proteger_categoria_y_validar_producto.py`
+- Dependencias: T1
+- Verificación: `python manage.py makemigrations --check --dry-run` (sin cambios pendientes), `python manage.py migrate`, `python manage.py test`
+- Cubre: RF5, RF9, AC15 (`PROTECT`, `PositiveIntegerField`, validador de precio, `stock_bajo`)
+
+## T13 — Backend: serializers, vistas y configuración
+- Archivos: `backend/inventory/serializers.py`, `backend/inventory/views.py`, `backend/config/settings.py`, `.env.example`
+- Dependencias: T12
+- Verificación: `python manage.py test`, `python manage.py check`
+- Cubre: AC4–AC6, AC10–AC12, AC15 (validación por campo, `select_related`, `?category=` inválido → 400, 409 al borrar categoría con productos, `SECRET_KEY` y `DEBUG` por entorno, CORS sin credenciales)
+
+## T14 — Backend: pruebas
+- Archivos: `backend/inventory/tests.py`
+- Dependencias: T13
+- Verificación: `python manage.py test -v 2`
+- Cubre: AC3–AC12, AC15 (mensajes exactos, límite de stock 5/6, consulta única al listar, filtros combinados, categoría inválida, PUT con el mismo SKU)
+
+## T15 — Frontend: cliente HTTP y tipos
+- Archivos: `frontend/src/lib/api/client.ts`, `frontend/src/lib/api/categories.ts`, `frontend/src/types/index.ts`
+- Dependencias: T13
+- Verificación: `npx tsc --noEmit`; con el backend apagado, mensaje en español
+- Cubre: AC14, RNF3 (error de red traducido, `CategoryInput`, campo `stock_bajo`)
+
+## T16 — Frontend: stores, componentes y página
+- Archivos: `frontend/src/store/*.ts`, `frontend/src/components/{ProductTable,ProductForm,CategoryList,CategoryForm}.tsx`, `frontend/src/app/page.tsx`
+- Dependencias: T15
+- Verificación: `npx tsc --noEmit`, `npm run lint`, recorrido manual de AC1–AC15 con capturas
+- Cubre: AC3, AC7–AC15, RNF1, RNF2 (`key` en formularios, refetch tras mutaciones, `loading`/`saving`/`error`, búsqueda con espera de 300 ms, errores locales, botones de categoría siempre visibles, sin moneda, `stock_bajo` del backend)
+
+## T17 — Limpieza y documentación
+- Archivos: `frontend/src/app/layout.tsx`, `frontend/tailwind.config.js`, `frontend/package.json`, `frontend/README.md`, `frontend/public/*` (eliminados), `AGENTS.md`, `README.md`, `specs/`, `DECISIONS.md`, `PROMPTS_LOG.md`, `docs/evidencias/`
+- Dependencias: T16
+- Verificación: `npm run build`, revisión de la documentación
+- Cubre: coherencia entre spec, plan, ADRs, bitácora y repositorio

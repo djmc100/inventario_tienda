@@ -1,0 +1,70 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 38 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, rest_framework
+  Apply all migrations: auth, contenttypes, inventory
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying inventory.0001_initial... OK
+  Applying inventory.0002_proteger_categoria_y_validar_producto...test_crear_categoria (inventory.tests.CategoryAPITest.test_crear_categoria) ... ok
+test_crear_categoria_duplicada (inventory.tests.CategoryAPITest.test_crear_categoria_duplicada) ... ok
+test_eliminar_categoria_con_productos_responde_409_y_no_borra_nada (inventory.tests.CategoryAPITest.test_eliminar_categoria_con_productos_responde_409_y_no_borra_nada) ... ok
+test_eliminar_categoria_sin_productos (inventory.tests.CategoryAPITest.test_eliminar_categoria_sin_productos) ... ok
+test_listar_categorias (inventory.tests.CategoryAPITest.test_listar_categorias) ... ok
+test_renombrar_categoria (inventory.tests.CategoryAPITest.test_renombrar_categoria) ... ok
+test_nombre_es_unico_a_nivel_de_base_de_datos (inventory.tests.CategoryModelTest.test_nombre_es_unico_a_nivel_de_base_de_datos) ... ok
+test_str_devuelve_el_nombre (inventory.tests.CategoryModelTest.test_str_devuelve_el_nombre) ... ok
+test_nombre_duplicado_se_rechaza_con_mensaje_claro (inventory.tests.CategorySerializerTest.test_nombre_duplicado_se_rechaza_con_mensaje_claro) ... ok
+test_nombre_vacio_o_con_espacios_se_rechaza (inventory.tests.CategorySerializerTest.test_nombre_vacio_o_con_espacios_se_rechaza) ... ok
+test_buscar_por_nombre_sin_distinguir_mayusculas (inventory.tests.ProductAPITest.test_buscar_por_nombre_sin_distinguir_mayusculas) ... ok
+test_buscar_por_sku (inventory.tests.ProductAPITest.test_buscar_por_sku) ... ok
+test_categoria_no_numerica_responde_400 (inventory.tests.ProductAPITest.test_categoria_no_numerica_responde_400) ... ok
+test_crear_con_precio_negativo_no_crea_nada (inventory.tests.ProductAPITest.test_crear_con_precio_negativo_no_crea_nada) ... ok
+test_crear_con_sku_repetido_no_crea_nada (inventory.tests.ProductAPITest.test_crear_con_sku_repetido_no_crea_nada) ... ok
+test_crear_con_stock_negativo_no_crea_nada (inventory.tests.ProductAPITest.test_crear_con_stock_negativo_no_crea_nada) ... ok
+test_crear_producto (inventory.tests.ProductAPITest.test_crear_producto) ... ok
+test_editar_producto_conservando_su_sku (inventory.tests.ProductAPITest.test_editar_producto_conservando_su_sku) ... ok
+test_eliminar_producto (inventory.tests.ProductAPITest.test_eliminar_producto) ... ok
+test_filtrar_por_categoria (inventory.tests.ProductAPITest.test_filtrar_por_categoria) ... ok
+test_filtros_combinados (inventory.tests.ProductAPITest.test_filtros_combinados) ... ok
+test_listar_no_hace_una_consulta_por_producto (inventory.tests.ProductAPITest.test_listar_no_hace_una_consulta_por_producto) ... ok
+test_listar_productos_con_los_campos_esperados (inventory.tests.ProductAPITest.test_listar_productos_con_los_campos_esperados) ... ok
+test_stock_bajo_incluye_el_limite_y_excluye_lo_siguiente (inventory.tests.ProductAPITest.test_stock_bajo_incluye_el_limite_y_excluye_lo_siguiente) ... ok
+test_stock_low_false_no_filtra (inventory.tests.ProductAPITest.test_stock_low_false_no_filtra) ... ok
+test_no_se_puede_borrar_una_categoria_con_productos (inventory.tests.ProductModelTest.test_no_se_puede_borrar_una_categoria_con_productos) ... ok
+test_sku_es_unico_a_nivel_de_base_de_datos (inventory.tests.ProductModelTest.test_sku_es_unico_a_nivel_de_base_de_datos) ... ok
+test_stock_bajo_incluye_el_umbral_y_excluye_lo_siguiente (inventory.tests.ProductModelTest.test_stock_bajo_incluye_el_umbral_y_excluye_lo_siguiente) ... ok
+test_categoria_inexistente (inventory.tests.ProductSerializerTest.test_categoria_inexistente) ... ok
+test_datos_validos (inventory.tests.ProductSerializerTest.test_datos_validos) ... ok
+test_la_salida_incluye_precio_como_string_y_stock_bajo (inventory.tests.ProductSerializerTest.test_la_salida_incluye_precio_como_string_y_stock_bajo) ... ok
+test_nombre_vacio_o_con_espacios (inventory.tests.ProductSerializerTest.test_nombre_vacio_o_con_espacios) ... ok
+test_precio_cero_es_valido (inventory.tests.ProductSerializerTest.test_precio_cero_es_valido) ... ok
+test_precio_negativo (inventory.tests.ProductSerializerTest.test_precio_negativo) ... ok
+test_sku_propio_no_cuenta_como_repetido_al_editar (inventory.tests.ProductSerializerTest.test_sku_propio_no_cuenta_como_repetido_al_editar) ... ok
+test_sku_repetido (inventory.tests.ProductSerializerTest.test_sku_repetido) ... ok
+test_stock_decimal (inventory.tests.ProductSerializerTest.test_stock_decimal) ... ok
+test_stock_negativo (inventory.tests.ProductSerializerTest.test_stock_negativo) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 0.426s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).

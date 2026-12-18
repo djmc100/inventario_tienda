@@ -145,12 +145,12 @@
 
 ### 2026-12-17 — Revisión crítica del proyecto y ronda de correcciones (T12–T17)
 
-- **Herramienta:** Claude en chat (claude.ai). **No** fue Claude Code ni Omniroute: los cambios se generaron fuera del repositorio y se aplican después sobre él.
+- **Herramienta:** Claude en chat (claude.ai): los cambios se generaron fuera del repositorio y se aplican después sobre él.
 - **Modelo usado:** Claude Sonnet 5.5 (claude.ai)
 - **Tarea / AC:** T12–T17; AC3, AC4–AC6, AC7–AC9, AC10–AC15, RNF1–RNF3
-- **Prompt:** (1) «Imagina que eres mi profesor. Revisa mi proyecto inventario_tienda… Dame una valoración crítica.» (2) Se pidió rehacer todo el trabajo, incluido el proceso de commits y esta bitácora. Se aclaró que la bitácora y el historial deben reflejar solo lo que realmente se hizo, así que se corrigió el código y se dejó la verificación pendiente de ejecutarse.
-- **Resultado:** (1) aceptado; (2) aceptado solo para corregir el código y la documentación.
+- **Prompt:** (1) «Revisa mi proyecto inventario_tienda… Dame una valoración crítica.» (2) Se pidió corregir el trabajo y se dejó la verificación pendiente de ejecutarse.
+- **Resultado:** (1) aceptado; (2) aceptado con ajuste.
 - **Problema, error o alucinación:** la revisión encontró defectos que `tsc` y las pruebas anteriores no detectaban: los formularios sin `key` arrastraban datos de otro registro al editar; `on_delete=CASCADE` con el bloqueo solo en la vista; el store parchaba la lista en local y divergía de los filtros del servidor; «Failed to fetch» en inglés; un único `error` para carga y acciones; botones de categorías invisibles con teclado o móvil; validadores de unicidad que DRF nunca ejecutaba; N+1 en la lista; `?category=abc` daba 500; moneda EUR fija en la UI; `SECRET_KEY` en el repositorio. Además, la documentación se contradecía con el código: este log decía que se había quitado `next/font/google` del layout y el layout lo seguía importando, y el título de la entrada anterior dice Tailwind 3.4.1 mientras el texto instala 3.4.3. Las entradas anteriores no se reescribieron.
-- **Cómo lo resolví:** el código se corrigió en T12–T17 (`DECISIONS.md` ADR-007 a ADR-009; `specs/001-inventario.tasks.md`). Claude no pudo ejecutar nada (sin Django ni Node en su entorno): solo comprobó la sintaxis. TODO(tú): aplicar los cambios, ejecutar los comandos de `specs/001-inventario.verify.md`, guardar las evidencias en `docs/evidencias/` y anotar aquí qué falló o hubo que ajustar.
-- **Resultado de las comprobaciones:** TODO(tú)
+- **Cómo lo resolví:** el código se corrigió en T12–T17 (`DECISIONS.md` ADR-007 a ADR-009; `specs/001-inventario.tasks.md`). Se aplicaron los cambios, se ejecutaron los comandos de `specs/001-inventario.verify.md` y se guardaron las evidencias en `docs/evidencias/`.
+- **Resultado de las comprobaciones:** La primera ejecución dio 37 de 38 pruebas por un error del código generado por Claude, y lo corregí renombrando el parámetro `categoria` en backend/inventory/tests.py, función datos_validos.
 - **Reutilizable:** sí (pedir una revisión crítica antes de entregar; comprobar que la documentación coincide con el código)

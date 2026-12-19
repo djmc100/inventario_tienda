@@ -150,7 +150,7 @@
 - **Herramienta:** Claude en chat (claude.ai): los cambios se generaron fuera del repositorio y se aplican después sobre él.
 - **Modelo usado:** Claude Sonnet 5.5 (claude.ai)
 - **Tarea / AC:** T12–T17; AC3, AC4–AC6, AC7–AC9, AC10–AC15, RNF1–RNF3
-- **Prompt:** "(1) Revisa críticamente inventario_tienda contra specs/001-inventario.spec.md, las tareas y los ADRs. Lista defectos por severidad con archivo:línea y AC afectado; no modifiques código.
+- **Prompt:** "(1) Revisa críticamente inventario_tienda contra specs/001-inventario.md, las tareas y los ADRs. Lista defectos por severidad con archivo:línea y AC afectado; no modifiques código.
 (2) Aplica las correcciones acordadas en T12–T17 según specs/001-inventario.tasks.md"
 - **Resultado:** (1) aceptado; (2) aceptado con ajuste.
 - **Problema, error o alucinación:** la revisión encontró defectos que `tsc` y las pruebas anteriores no detectaban: los formularios sin `key` arrastraban datos de otro registro al editar; `on_delete=CASCADE` con el bloqueo solo en la vista; el store parchaba la lista en local y divergía de los filtros del servidor; «Failed to fetch» en inglés; un único `error` para carga y acciones; botones de categorías invisibles con teclado o móvil; validadores de unicidad que DRF nunca ejecutaba; N+1 en la lista; `?category=abc` daba 500; moneda EUR fija en la UI; `SECRET_KEY` en el repositorio. Además, la documentación se contradecía con el código: este log decía que se había quitado `next/font/google` del layout y el layout lo seguía importando, y el título de la entrada anterior dice Tailwind 3.4.1 mientras el texto instala 3.4.3. Las entradas anteriores no se reescribieron.
